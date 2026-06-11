@@ -23,10 +23,8 @@ async function hasBookedCountColumn() {
 
 async function findAvailabilityByDoctorId(doctorId) {
   const hasBookedCount = await hasBookedCountColumn();
-  const bookedCountColumn = hasBookedCount ? 'COALESCE(booked_count, 0) AS booked_count,' : '0 AS booked_count,';
-
-  const [rows] = await pool.execute(
-    `
+  const query = hasBookedCount
+    ? `
       SELECT
         id,
         doctor_id,
@@ -35,24 +33,35 @@ async function findAvailabilityByDoctorId(doctorId) {
         end_time,
         slot_duration_minutes,
         max_consultations,
-        ${bookedCountColumn}
-        created_at
+        COALESCE(booked_count, 0) AS booked_count
       FROM doctor_availability_slots
       WHERE doctor_id = ?
       ORDER BY day_of_week ASC, start_time ASC, id ASC
-    `,
-    [doctorId]
-  );
+    `
+    : `
+      SELECT
+        id,
+        doctor_id,
+        day_of_week,
+        start_time,
+        end_time,
+        slot_duration_minutes,
+        max_consultations,
+        0 AS booked_count
+      FROM doctor_availability_slots
+      WHERE doctor_id = ?
+      ORDER BY day_of_week ASC, start_time ASC, id ASC
+    `;
+
+  const [rows] = await pool.execute(query, [doctorId]);
 
   return rows;
 }
 
 async function findAvailabilityByDoctorIdAndDay(doctorId, dayOfWeek) {
   const hasBookedCount = await hasBookedCountColumn();
-  const bookedCountColumn = hasBookedCount ? 'COALESCE(booked_count, 0) AS booked_count' : '0 AS booked_count';
-
-  const [rows] = await pool.execute(
-    `
+  const query = hasBookedCount
+    ? `
       SELECT
         id,
         doctor_id,
@@ -61,14 +70,27 @@ async function findAvailabilityByDoctorIdAndDay(doctorId, dayOfWeek) {
         end_time,
         slot_duration_minutes,
         max_consultations,
-        ${bookedCountColumn}
-        created_at
+        COALESCE(booked_count, 0) AS booked_count
       FROM doctor_availability_slots
       WHERE doctor_id = ? AND day_of_week = ?
       ORDER BY start_time ASC, id ASC
-    `,
-    [doctorId, dayOfWeek]
-  );
+    `
+    : `
+      SELECT
+        id,
+        doctor_id,
+        day_of_week,
+        start_time,
+        end_time,
+        slot_duration_minutes,
+        max_consultations,
+        0 AS booked_count
+      FROM doctor_availability_slots
+      WHERE doctor_id = ? AND day_of_week = ?
+      ORDER BY start_time ASC, id ASC
+    `;
+
+  const [rows] = await pool.execute(query, [doctorId, dayOfWeek]);
 
   return rows;
 }
