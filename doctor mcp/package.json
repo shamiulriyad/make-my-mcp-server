@@ -1,0 +1,22 @@
+{
+  "name": "doctor-mcp-server",
+  "version": "1.0.0",
+  "description": "Standalone MCP server for doctor scheduling and availability.",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test",
+    "check": "node --check src/server.js && node --check src/app.js && node --check src/config/env.js && node --check src/db/pool.js && node --check src/middleware/errorHandler.js && node --check src/routes/index.js && node --check src/routes/tools.routes.js && node --check src/services/doctorScheduleService.js && node --check src/services/mcpToolService.js && node --check src/repositories/doctorAvailabilityRepository.js && node --check src/validators/doctorScheduleValidators.js && node --check src/utils/time.js && node --check src/constants/tools.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "helmet": "^7.1.0",
+    "morgan": "^1.10.0",
+    "mysql2": "^3.11.3",
+    "zod": "^3.23.8"
+  }
+}

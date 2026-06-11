@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "doctor-scheduling-mcp": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["src/server.js"]
+    }
+  }
+}
